@@ -3,7 +3,7 @@
 ## FAZ 0 — Kurulum
 - [x] Repo klonu, Vite + React + TS iskeleti, PWA eklentisi
 - [x] PROJECT_MEMORY / tasks / souls / COMMON_ERRORS
-- [ ] Supabase projesi (eu-central-1, ücretsiz plan)
+- [x] Supabase projesi (comzqtnulkfqrlblfnrq, ücretsiz plan)
 
 ## FAZ 1 — Takvim
 - [x] Giriş / hesap oluşturma, ilk iki kişi üye
@@ -22,19 +22,19 @@
 - [x] Abonelik kaydı, iOS "önce ana ekrana ekle" uyarısı
 - [x] notify edge function (mesaj / iş / vakti gelen)
 - [x] Tetikleyiciler + her dakika cron
-- [ ] Canlıda uçtan uca test (Supabase açılınca)
+- [x] Canlıda uçtan uca test: tetikleyici + cron + notify 200 (gerçek cihaz push'u FAZ 5'te)
 
 ## FAZ 4 — Ekstralar
 - [x] Alışkanlık takibi, aylık hedefler, AY notu
 - [x] İki kara kedi (göz kırpma, göz takibi, kuyruk, dokun-dürt, kalp)
 
 ## FAZ 5 — Yayın
-- [ ] `supabase link` + `supabase db push`
-- [ ] VAPID anahtarı üret (`npx web-push generate-vapid-keys`)
-- [ ] `supabase secrets set VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT NOTIFY_SECRET`
-- [ ] Vault: `notify_url`, `notify_secret`
-- [ ] `supabase functions deploy notify --no-verify-jwt`
+- [x] `supabase link` + `supabase db push`
+- [x] VAPID anahtarı üret (`npx web-push generate-vapid-keys`)
+- [x] `supabase secrets set VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT NOTIFY_SECRET`
+- [x] Vault: `notify_url`, `notify_secret`
+- [x] `supabase functions deploy notify --no-verify-jwt`
 - [ ] Andaç + Nisa hesap açar → `enable_signup = false` + `supabase config push`
-- [ ] GitHub Pages: Actions iş akışı + repo değişkenleri (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_VAPID_PUBLIC_KEY)
+- [x] GitHub Pages: Actions iş akışı + repo değişkenleri (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_VAPID_PUBLIC_KEY)
 - [ ] Gerçek cihaz: Android Chrome + iPhone (Ana Ekrana Ekle) bildirim testi
-- [ ] RLS testi: bugünkü partner günlüğü okunamıyor, dünkü okunuyor
+- [x] RLS testi: bugünkü partner günlüğü okunamıyor, dünkü okunuyor

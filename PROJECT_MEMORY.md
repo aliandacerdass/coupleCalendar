@@ -59,6 +59,14 @@ coupleCalendar/
 ## Tamamlananlar
 - [x] 2 Ara 2026 — FAZ 0-4 kodu: şema + RLS + bildirim fonksiyonu, tüm ekranlar, PWA, ikonlar, demo modu. Masaüstü (1440) ve telefon (390) ekran görüntüleriyle doğrulandı, konsol temiz.
 
+- [x] 2 Ara 2026 — Supabase canlı: proje `comzqtnulkfqrlblfnrq` (Eventify org, ap-southeast-2). Migration, secrets, Vault, notify fonksiyonu, auth ayarı (e-posta onayı kapalı, site_url Pages). Uçtan uca test (3 geçici hesap): RLS 16/16, mesaj tetikleyicisi 200, cron hatırlatmayı 1 dk içinde işaretledi. Test hesapları silindi.
+- [x] 2 Ara 2026 — GitHub Pages iş akışı + repo değişkenleri. Adres: https://aliandacerdass.github.io/coupleCalendar/
+
+## Altyapı notları
+- Supabase CLI Eventify hesabına bağlı (Muninn başka hesapta; gerekirse Terminal'de `supabase login`).
+- `.env` (git dışı): VITE_* (ön yüz, public), VAPID_* + NOTIFY_SECRET (sunucu, Supabase secrets'ta da var).
+- Vault: `notify_url`, `notify_secret`. Cron işi: `due-reminders` her dakika.
+
 ## Kaldığımız yer
-- Supabase projesi henüz açılmadı (CLI ile açma komutu izin sistemine takıldı, Andaç'ın onayı bekleniyor).
-- Sırada: proje aç → migration push → VAPID üret → secrets + Vault → notify deploy → Andaç ve Nisa hesap açar → signup kapat → GitHub Pages yayını. Ayrıntı `tasks.md` FAZ 5.
+- Andaç ve Nisa siteden hesap açacak (ilk iki kayıt üye olur), sonra `config.toml` `[auth] enable_signup = false` + `supabase config push`.
+- Gerçek cihaz bildirim testi (iPhone ana ekran + Android).
