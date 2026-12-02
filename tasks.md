@@ -38,3 +38,12 @@
 - [x] GitHub Pages: Actions iş akışı + repo değişkenleri (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_VAPID_PUBLIC_KEY)
 - [ ] Gerçek cihaz: Android Chrome + iPhone (Ana Ekrana Ekle) bildirim testi
 - [x] RLS testi: bugünkü partner günlüğü okunamıyor, dünkü okunuyor
+
+## FAZ 6 — Kediler + kullanım iyileştirmeleri (2 Ara)
+- [x] Yeni kedi çizimi: Andaç kara, Nisa turuncu, 9 yüz + ekler
+- [x] Mesajda kedi çıkartmaları (8 tekli + 3 çift)
+- [x] Günlüğe kedi ruh hali, takvim hücresinde minik kedi
+- [x] Telefonda "Bugün" kartı + hızlı ekleme
+- [x] Hazır hatırlatma saatleri + iş düzenleme
+- [x] Boş durumlarda kediler, pati yükleme, bildirim/ana ekran hatırlatma kartı
+- [x] Yeni uygulama ikonu

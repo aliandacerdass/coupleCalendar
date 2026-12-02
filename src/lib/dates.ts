@@ -8,6 +8,12 @@ export const WEEKDAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma"
 export const WEEKDAY_SHORT = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"];
 
 export const todayISO = () => ISO.format(new Date());
+const HOUR = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" });
+/** İstanbul'da saat 23:00-06:00 arası */
+export const isNightTR = () => {
+  const h = Number(HOUR.format(new Date()));
+  return h >= 23 || h < 6;
+};
 
 const parse = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);

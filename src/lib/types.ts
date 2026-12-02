@@ -13,14 +13,14 @@ export type Task = {
 
 export type NewTask = Pick<Task, "day" | "title" | "assignee" | "remind_at" | "notify_partner">;
 
-export type Entry = { day: string; author: string; body: string; updated_at: string };
+export type Entry = { day: string; author: string; body: string; mood: string | null; updated_at: string };
 export type Written = { day: string; author: string };
 
 export type Message = {
   id: string;
   from_user: string;
   body: string;
-  kind: "text" | "poke";
+  kind: "text" | "poke" | "sticker";
   created_at: string;
 };
 
@@ -59,7 +59,7 @@ export interface Api {
   addTask(t: NewTask): Promise<void>;
   updateTask(id: string, patch: Partial<Task>): Promise<void>;
   deleteTask(id: string): Promise<void>;
-  saveEntry(day: string, body: string): Promise<void>;
+  saveEntry(day: string, body: string, mood: string | null): Promise<void>;
   sendMessage(body: string, kind: Message["kind"]): Promise<void>;
   saveNote(month: string, body: string): Promise<void>;
   addGoal(month: string, title: string): Promise<void>;

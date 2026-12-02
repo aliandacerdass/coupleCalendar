@@ -15,7 +15,9 @@ Andaç'ın gönderdiği siyah-beyaz planlayıcı sayfası: sol üstte AY kutusu 
 | --pencil | #8E8B85 | ipucu yazısı |
 | --rule | #E3E1DB | defter çizgisi, noktalı zemin |
 | --bordo | #7A1F2B | **yalnız küçük:** bugün halkası, hatırlatma noktası/saati, mühür, odak çizgisi, kurdele |
-| --bordo-hi | #9E3341 | mühür parıltısı, fiyonk düğümü |
+| --bordo-hi | #9E3341 | mühür parıltısı |
+
+**Tek istisna — kediler:** Andaç kara kedi (#2E2C2A gövde, açık çizgiler, beyaz yüz), Nisa turuncu kedi (#F5C38C gövde, #DC8A39 çizgiler, siyah yüz). Turuncu yalnız Nisa'nın kedisinde. Yanaklar pembe değil, hafif bordo. Kalpler bordo.
 
 ## Yazı
 - **Shantell Sans Variable**: her şey. Eksenler: `INFM` (gayriresmîlik) başlıklarda 100, gövdede 20; `BNCE` (zıplama) başlıklarda 30-60, gün etiketlerinde üzerine gelince 0→100.
@@ -27,6 +29,14 @@ Andaç'ın gönderdiği siyah-beyaz planlayıcı sayfası: sol üstte AY kutusu 
 - Kutu kenarları SVG `feTurbulence + feDisplacementMap` ile titrek (`.box::before`, filtre `#wobble`).
 - Takvim ızgarası düz ince çizgi (referanstaki gibi), zemin hafif noktalı defter.
 - Gün etiketleri hafif eğik yapıştırılmış (-2.5° … 2°).
+
+## Kediler
+- `src/components/Kitty.tsx`: tek çizim, kalın siyah çizgi, tombul gövde, alında üç çizgi, karında minik ×, iki yanda bıyık. Referans: Andaç'ın gönderdiği kara/turuncu çift çıkartmalar (birebir kopya değil, aynı tarzda özgün çizim).
+- Yüzler: dot (ω), smile (^ ^), squint (> <), open (ağız açık), sleep, wow (iri göz), cry, star, love. Ekler: kalp, zzz, !!, ?, ışıltı, patiler.
+- Ruh hâlleri (günlük): Mutlu, Coşkulu, Aşık, Sakin, Uykulu, Şaşkın, Üzgün, Yorgun. Takvim hücresinde minik kedi başı olarak görünür.
+- Çıkartmalar (mesaj): 8 tekli + 3 çift (Sarıl, Sana çiçek, İyi geceler). Gönderenin kedisiyle çizilir.
+- Durumlar: gece 23-06 uyurlar (zzz), mesaj gelince partnerin kedisi şaşırır (!!), dürtünce kalp, bugünün işleri bitince sevinir (patiler + ışıltı), gözler imleci izler, göz kırpar.
+- Kim hangi kedi: adında "Andaç" geçen kara, öbürü turuncu (`coatOf`).
 
 ## Hareket
 - Açılışta kutular çıkartma gibi yerine oturur (hafif dönüş + yay).

@@ -23,17 +23,18 @@ export function demoApi(): Api {
     { id: id(), day: addDays(t, -3), title: "Kitap kulübü", done: true, assignee: N, remind_at: null, notify_partner: false, created_by: N },
   ];
   const entries: Entry[] = [
-    { day: addDays(t, -1), author: A, body: "Bugün uzun bir gündü ama akşam yürüyüşü her şeye değdi. Sahildeki kedi yine peşimize takıldı.", updated_at: "" },
-    { day: addDays(t, -1), author: N, body: "Kahvaltıda çok güldük. Yarın erken kalkmam lazım, şimdiden uykum geldi.", updated_at: "" },
-    { day: addDays(t, -2), author: A, body: "Sabah koşusu, öğlen uzun bir toplantı. Akşam Nisa'yla telefonda saatlerce konuştuk.", updated_at: "" },
-    { day: addDays(t, -4), author: N, body: "Yeni defterimizin ilk haftası. Bakalım ne kadar düzenli yazacağız!", updated_at: "" },
-    { day: addDays(t, -6), author: N, body: "Yağmur yağdı, evde kek yaptık. Biraz yandı ama yine de bitti.", updated_at: "" },
-    { day: t, author: N, body: "(bu yazı gece yarısına kadar mühürlü)", updated_at: "" },
+    { day: addDays(t, -1), author: A, body: "Bugün uzun bir gündü ama akşam yürüyüşü her şeye değdi. Sahildeki kedi yine peşimize takıldı.", mood: "mutlu", updated_at: "" },
+    { day: addDays(t, -1), author: N, body: "Kahvaltıda çok güldük. Yarın erken kalkmam lazım, şimdiden uykum geldi.", mood: "coskulu", updated_at: "" },
+    { day: addDays(t, -2), author: A, body: "Sabah koşusu, öğlen uzun bir toplantı. Akşam Nisa'yla telefonda saatlerce konuştuk.", mood: null, updated_at: "" },
+    { day: addDays(t, -4), author: N, body: "Yeni defterimizin ilk haftası. Bakalım ne kadar düzenli yazacağız!", mood: null, updated_at: "" },
+    { day: addDays(t, -6), author: N, body: "Yağmur yağdı, evde kek yaptık. Biraz yandı ama yine de bitti.", mood: "asik", updated_at: "" },
+    { day: t, author: N, body: "(bu yazı gece yarısına kadar mühürlü)", mood: null, updated_at: "" },
   ];
   const messages: Message[] = [
     { id: id(), from_user: N, body: "Akşam ne yiyoruz?", kind: "text", created_at: new Date(Date.now() - 3600e3).toISOString() },
     { id: id(), from_user: A, body: "Makarna yaparım", kind: "text", created_at: new Date(Date.now() - 3000e3).toISOString() },
-    { id: id(), from_user: N, body: "dürt", kind: "poke", created_at: new Date(Date.now() - 600e3).toISOString() },
+    { id: id(), from_user: N, body: "dürt", kind: "poke", created_at: new Date(Date.now() - 900e3).toISOString() },
+    { id: id(), from_user: N, body: "cicek", kind: "sticker", created_at: new Date(Date.now() - 600e3).toISOString() },
   ];
   const goals: Goal[] = [
     { id: id(), month, title: "Yeni bir kafe keşfet", done: true },
@@ -116,10 +117,10 @@ export function demoApi(): Api {
       tasks.splice(tasks.findIndex((x) => x.id === tid), 1);
       changed("tasks");
     },
-    async saveEntry(day, body) {
+    async saveEntry(day, body, mood) {
       const e = entries.find((x) => x.day === day && x.author === uid);
-      if (e) e.body = body;
-      else entries.push({ day, author: uid!, body, updated_at: "" });
+      if (e) Object.assign(e, { body, mood });
+      else entries.push({ day, author: uid!, body, mood, updated_at: "" });
       changed("journal_entries");
     },
     async sendMessage(body, kind) {

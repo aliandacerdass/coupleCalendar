@@ -54,7 +54,7 @@ async function onMessage(id: string) {
   const from = names.get(m.from_user) ?? "";
   return sendTo(to, {
     title: m.kind === "poke" ? `${from} seni dürttü` : from,
-    body: m.kind === "poke" ? "Bir bak bakalım ne istiyor" : m.body,
+    body: m.kind === "poke" ? "Bir bak bakalım ne istiyor" : m.kind === "sticker" ? "Sana bir kedi çıkartması gönderdi" : m.body,
     url: "?view=mesaj",
     tag: `msg-${id}`,
   });

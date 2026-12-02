@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { coatOf, Kitty, MOODS, moodOf, type Coat } from "./Kitty";
 import { AnimatePresence, motion, useAnimation } from "motion/react";
 import { api } from "../lib/api";
 import { genitive, longDay, shortDay, WEEKDAYS, weekdayIndex, yearOf } from "../lib/dates";
@@ -97,7 +98,10 @@ export function Journal({ today, me, members, entries, written, focusDay, wide }
                 }}
               >
                 <div className="leaf-face" aria-hidden={d !== 0}>
-                  <div className="d">{day === today ? "Bugün" : shortDay(day)}</div>
+                  <div className="d">
+                    {day === today ? "Bugün" : shortDay(day)}
+                    {moodOf(own?.mood) && <Kitty coat={coatOf(me, members)} face={moodOf(own?.mood)!.face} head size={28} />}
+                  </div>
                   <div className="w">{WEEKDAYS[weekdayIndex(day)]}</div>
                   <div className={`ex${excerpt ? "" : " blank"}`}>{excerpt || (day === today ? "Bugün nasıl geçti?" : "Boş sayfa")}</div>
                   <div className="foot">
@@ -136,6 +140,8 @@ export function Journal({ today, me, members, entries, written, focusDay, wide }
             day={open}
             today={today}
             partner={partner}
+            coat={coatOf(me, members)}
+            partnerCoat={partner ? coatOf(partner.user_id, members) : "orange"}
             mine={mine(open)}
             theirs={theirs(open)}
             partnerWrote={wrote(open, partner?.user_id)}
@@ -164,23 +170,33 @@ const markSeen = (day: string) => {
   }
 };
 
-function PageEditor({ day, today, partner, mine, theirs, partnerWrote, onClose }: {
-  day: string; today: string; partner?: Member; mine?: Entry; theirs?: Entry; partnerWrote: boolean; onClose: () => void;
+function PageEditor({ day, today, partner, coat, partnerCoat, mine, theirs, partnerWrote, onClose }: {
+  day: string; today: string; partner?: Member; coat: Coat; partnerCoat: Coat; mine?: Entry; theirs?: Entry; partnerWrote: boolean; onClose: () => void;
 }) {
   const [flipped, setFlipped] = useState(false);
   const [text, setText] = useState(mine?.body ?? "");
+  const [mood, setMood] = useState<string | null>(mine?.mood ?? null);
+  const moodRef = useRef(mood);
+  moodRef.current = mood;
   const [status, setStatus] = useState<"" | "yaziliyor" | "kaydedildi" | "hata">("");
   const locked = day >= today;
   const [breakSeal] = useState(() => !locked && !!theirs?.body && !readSeen().includes(day));
 
-  useAutosave(text, async (body) => {
+  const save = async (body: string, m: string | null) => {
     try {
-      await api.saveEntry(day, body);
+      await api.saveEntry(day, body, m);
       setStatus("kaydedildi");
     } catch {
       setStatus("hata");
     }
-  });
+  };
+  useAutosave(text, (body) => save(body, moodRef.current));
+  const pickMood = (id: string) => {
+    const next = id === mood ? null : id;
+    setMood(next);
+    save(text, next);
+  };
+  const partnerMood = moodOf(theirs?.mood);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -217,6 +233,22 @@ function PageEditor({ day, today, partner, mine, theirs, partnerWrote, onClose }
               </div>
               <button className="close" onClick={onClose} aria-label="Kapat" tabIndex={flipped ? -1 : 0}>✕</button>
             </header>
+            <div className="moods" role="radiogroup" aria-label="O gün nasıldın?">
+              {MOODS.map((m) => (
+                <button
+                  key={m.id}
+                  role="radio"
+                  aria-checked={mood === m.id}
+                  className="mood"
+                  onClick={() => pickMood(m.id)}
+                  title={m.label}
+                  aria-label={m.label}
+                  tabIndex={flipped ? -1 : 0}
+                >
+                  <Kitty coat={coat} face={m.face} head size={34} />
+                </button>
+              ))}
+            </div>
             <label className="sr" htmlFor="my-page">Bugünkü günlüğün</label>
             <textarea
               id="my-page"
@@ -246,8 +278,9 @@ function PageEditor({ day, today, partner, mine, theirs, partnerWrote, onClose }
             <header className="side-head">
               <div>
                 <h2>{shortDay(day)}</h2>
-                <div className="sub">{genitive(pName)} sayfası</div>
+                <div className="sub">{genitive(pName)} sayfası{!locked && partnerMood ? ` · ${partnerMood.label.toLocaleLowerCase("tr")}` : ""}</div>
               </div>
+              {!locked && partnerMood && <Kitty coat={partnerCoat} face={partnerMood.face} head size={52} className="partner-mood" />}
               <button className="close" onClick={onClose} aria-label="Kapat" tabIndex={flipped ? 0 : -1}>✕</button>
             </header>
             {locked ? (

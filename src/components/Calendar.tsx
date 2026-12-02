@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { dayNum, longDay, monthGrid, monthOf, timeOf, WEEKDAY_SHORT, WEEKDAYS } from "../lib/dates";
-import type { Member, Task, Written } from "../lib/types";
+import type { Entry, Member, Task, Written } from "../lib/types";
+import { coatOf, Kitty, moodOf } from "./Kitty";
 import { Pen, ScribbleCircle } from "./Doodles";
 
 // gün etiketleri elle yapıştırılmış gibi hafif eğik
@@ -11,11 +12,12 @@ type Props = {
   today: string;
   tasks: Task[];
   written: Written[];
+  entries: Entry[];
   members: Member[];
   onOpenDay: (day: string) => void;
 };
 
-export function Calendar({ month, today, tasks, written, members, onOpenDay }: Props) {
+export function Calendar({ month, today, tasks, written, entries, members, onOpenDay }: Props) {
   const days = monthGrid(month);
   const byDay = new Map<string, Task[]>();
   for (const t of tasks) byDay.set(t.day, [...(byDay.get(t.day) ?? []), t]);
@@ -50,6 +52,7 @@ export function Calendar({ month, today, tasks, written, members, onOpenDay }: P
         {days.map((d, i) => {
           const list = byDay.get(d) ?? [];
           const who = written.filter((w) => w.day === d).map((w) => nameOf(w.author));
+          const moods = entries.filter((e) => e.day === d && moodOf(e.mood));
           const isToday = d === today;
           return (
             <motion.button
@@ -79,9 +82,11 @@ export function Calendar({ month, today, tasks, written, members, onOpenDay }: P
                   ))}
                 </span>
               )}
-              {who.length > 0 && (
+              {(who.length > 0 || moods.length > 0) && (
                 <span className="pen" title={`Günlük: ${who.join(", ")}`}>
-                  <Pen />
+                  {moods.length > 0
+                    ? moods.map((e) => <Kitty key={e.author} className="mini" coat={coatOf(e.author, members)} face={moodOf(e.mood)!.face} head size={20} />)
+                    : <Pen />}
                 </span>
               )}
             </motion.button>

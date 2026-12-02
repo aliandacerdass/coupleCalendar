@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { api } from "./lib/api";
-import { accusative, addMonths, monthGrid, monthOf, todayISO } from "./lib/dates";
+import { accusative, addMonths, isNightTR, monthGrid, monthOf, todayISO } from "./lib/dates";
 import type { Entry, Member, Message, MonthData, Table, Written } from "./lib/types";
 import { Calendar } from "./components/Calendar";
 import { Cats } from "./components/Cats";
@@ -10,7 +10,7 @@ import { Heart, TabIcon, WobbleDefs } from "./components/Doodles";
 import { Journal } from "./components/Journal";
 import { Messages } from "./components/Messages";
 import { Goals, HabitTracker, MonthBox } from "./components/MonthPanels";
-import { Login, Menu, MemoryCard } from "./components/Bits";
+import { Login, Menu, MemoryCard, Nudge, PawLoader, TodayCard } from "./components/Bits";
 
 type View = "takvim" | "ay" | "defter" | "mesaj";
 const TABS: { id: View; label: string }[] = [
@@ -35,12 +35,15 @@ function useWide() {
 }
 
 function useToday() {
-  const [today, setToday] = useState(todayISO);
+  const [now, setNow] = useState(() => ({ today: todayISO(), night: isNightTR() }));
   useEffect(() => {
-    const t = setInterval(() => setToday(todayISO()), 30_000);
+    const t = setInterval(() => {
+      const next = { today: todayISO(), night: isNightTR() };
+      setNow((cur) => (cur.today === next.today && cur.night === next.night ? cur : next));
+    }, 30_000);
     return () => clearInterval(t);
   }, []);
-  return today;
+  return now;
 }
 
 export default function App() {
@@ -53,14 +56,14 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <WobbleDefs />
-      {uid === undefined ? null : uid ? <Main key={uid} me={uid} /> : <Login />}
+      {uid === undefined ? <div className="login"><PawLoader /></div> : uid ? <Main key={uid} me={uid} /> : <Login />}
     </MotionConfig>
   );
 }
 
 function Main({ me }: { me: string }) {
   const wide = useWide();
-  const today = useToday();
+  const { today, night } = useToday();
   const params = new URLSearchParams(location.search);
 
   const [view, setView] = useState<View>(params.get("view") === "mesaj" ? "mesaj" : "takvim");
@@ -191,9 +194,11 @@ function Main({ me }: { me: string }) {
   });
 
   const calendar = (
-    <Calendar month={month} today={today} tasks={md.tasks} written={journal.written} members={members} onOpenDay={setOpenDay} />
+    <Calendar month={month} today={today} tasks={md.tasks} written={journal.written} entries={journal.entries} members={members} onOpenDay={setOpenDay} />
   );
-  const cats = <Cats members={members} me={me} hearts={hearts} onPoke={poke} />;
+  const mineToday = md.tasks.filter((t) => t.day === today && (t.assignee === me || t.assignee === null));
+  const cheer = mineToday.length > 0 && mineToday.every((t) => t.done);
+  const cats = <Cats members={members} me={me} hearts={hearts} night={night} cheer={cheer} onPoke={poke} />;
   const memory = <MemoryCard entries={journal.entries} members={members} today={today} onOpen={openJournal} />;
 
   return (
@@ -222,6 +227,7 @@ function Main({ me }: { me: string }) {
       {loadErr && <p className="err" role="alert" style={{ marginBottom: 12 }}>Veriler yüklenemedi. İnternet bağlantını kontrol et, sayfa geri gelince kendini yeniler.</p>}
 
       <main>
+        {v === "takvim" && members.length > 0 && <Nudge me={me} members={members} />}
         {v === "takvim" && wide && (
           <div className="board">
             <motion.div className="a-month" {...sticker(0)}>
@@ -245,8 +251,13 @@ function Main({ me }: { me: string }) {
               <MonthBox month={month} note={md.note} onNav={nav} showNote={false} />
             </motion.div>
             <motion.div {...sticker(1)}>{calendar}</motion.div>
-            <motion.div {...sticker(2)}>{cats}</motion.div>
-            <motion.div {...sticker(3)}>{memory}</motion.div>
+            {monthOf(today) === month && (
+              <motion.div {...sticker(2)}>
+                <TodayCard today={today} tasks={md.tasks} members={members} onOpenDay={setOpenDay} />
+              </motion.div>
+            )}
+            <motion.div {...sticker(3)}>{cats}</motion.div>
+            <motion.div {...sticker(4)}>{memory}</motion.div>
           </div>
         )}
 

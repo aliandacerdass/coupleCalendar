@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { api } from "../lib/api";
 import { enablePush, isIOS, pushState, type PushState } from "../lib/push";
-import { shortDay } from "../lib/dates";
-import type { Entry, Member } from "../lib/types";
-import { Cats } from "./Cats";
+import { shortDay, timeOf } from "../lib/dates";
+import type { Entry, Member, Task } from "../lib/types";
+import { CheckMark, Bell } from "./Doodles";
+import { coatOf, Couple, Kitty } from "./Kitty";
 
 // ---------- geçmişte bugün ----------
 export function MemoryCard({ entries, members, today, onOpen }: { entries: Entry[]; members: Member[]; today: string; onOpen: (day: string) => void }) {
@@ -23,12 +24,17 @@ export function MemoryCard({ entries, members, today, onOpen }: { entries: Entry
       </div>
       {pick ? (
         <>
-          <div className="meta">{shortDay(pick.day)} · {who} yazmış</div>
+          <div className="meta">
+            <Kitty coat={coatOf(pick.author, members)} face="smile" head size={26} />
+            {shortDay(pick.day)} · {who} yazmış
+          </div>
           <blockquote>{pick.body}</blockquote>
           <button className="link" onClick={() => onOpen(pick.day)}>Defterde aç</button>
         </>
       ) : (
-        <p className="empty">İlk günlüklerinizi yazınca eski günlerden bir anı burada belirecek.</p>
+        <div className="empty-cat" style={{ justifyItems: "start", textAlign: "left" }}>
+          <p className="empty">İlk günlüklerinizi yazınca eski günlerden bir anı burada belirecek.</p>
+        </div>
       )}
     </section>
   );
@@ -55,7 +61,7 @@ export function Login() {
   return (
     <main className="login">
       <motion.form className="box" onSubmit={submit} initial={{ y: 20, opacity: 0, rotate: -1.5 }} animate={{ y: 0, opacity: 1, rotate: 0 }}>
-        <Cats members={[{ user_id: "a", name: "" }, { user_id: "b", name: "" }]} me="a" hearts={0} size={80} />
+        <div style={{ display: "grid", placeItems: "center" }}><Couple kind="hug" size={210} /></div>
         <h1>bizim takvim</h1>
         <p className="lead">Andaç ile Nisa'nın defteri</p>
         {mode === "up" && (
@@ -125,5 +131,124 @@ export function Menu({ me, onClose }: { me: Member; onClose: () => void }) {
         <button className="btn small" onClick={() => api.signOut()}>Çıkış yap</button>
       </div>
     </motion.div>
+  );
+}
+
+// ---------- yükleniyor: pati izleri ----------
+export function PawLoader() {
+  return (
+    <div className="paws" role="status" aria-label="Yükleniyor">
+      {[0, 1, 2].map((i) => (
+        <motion.svg key={i} viewBox="0 0 24 24" width="26" height="26" initial={{ opacity: 0, y: 4 }} animate={{ opacity: [0, 1, 1, 0], y: 0 }} transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.25 }} style={{ rotate: i % 2 ? 12 : -12 }}>
+          <ellipse cx="12" cy="15.5" rx="5.2" ry="4.4" fill="currentColor" />
+          <circle cx="6" cy="9.5" r="2.2" fill="currentColor" />
+          <circle cx="10" cy="6" r="2.3" fill="currentColor" />
+          <circle cx="14.5" cy="6" r="2.3" fill="currentColor" />
+          <circle cx="18.3" cy="9.5" r="2.2" fill="currentColor" />
+        </motion.svg>
+      ))}
+    </div>
+  );
+}
+
+// ---------- bildirim / ana ekran hatırlatması ----------
+const NUDGE_KEY = "hatirlatma-kapatildi";
+export function Nudge({ me, members }: { me: string; members: Member[] }) {
+  const [state, setState] = useState<PushState | null>(null);
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(NUDGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!api.demo) pushState().then(setState);
+  }, []);
+  const hide = () => {
+    setHidden(true);
+    try {
+      localStorage.setItem(NUDGE_KEY, "1");
+    } catch {
+      /* önemli değil */
+    }
+  };
+  if (hidden || (state !== "off" && state !== "install-first")) return null;
+  const turnOn = async () => {
+    setBusy(true);
+    const r = await enablePush().catch(() => "unsupported" as PushState);
+    setBusy(false);
+    setState(r);
+    if (r === "on") hide();
+  };
+  return (
+    <motion.section className="box nudge" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+      <Kitty coat={coatOf(me, members)} face="wow" extras={["bang"]} head size={52} />
+      <div className="nudge-text">
+        {state === "install-first" ? (
+          <>
+            <strong>Bildirimler için ana ekrana ekle</strong>
+            <span>Safari'de Paylaş → Ana Ekrana Ekle, sonra ikondan aç.</span>
+          </>
+        ) : (
+          <>
+            <strong>Hatırlatmalar telefonuna gelsin mi?</strong>
+            <span>İş saati gelince ve {isIOS() ? "mesaj gelince" : "dürtülünce"} haber veririm.</span>
+          </>
+        )}
+      </div>
+      <div className="nudge-actions">
+        {state === "off" && <button className="btn small ink" onClick={turnOn} disabled={busy}>{busy ? "…" : "Bildirimleri aç"}</button>}
+        <button className="btn small" onClick={hide}>{state === "off" ? "Sonra" : "Tamam"}</button>
+      </div>
+    </motion.section>
+  );
+}
+
+// ---------- telefonda "Bugün" kartı ----------
+export function TodayCard({ today, tasks, members, onOpenDay }: { today: string; tasks: Task[]; members: Member[]; onOpenDay: (d: string) => void }) {
+  const list = tasks.filter((t) => t.day === today);
+  const done = list.filter((t) => t.done).length;
+  const [title, setTitle] = useState("");
+  const nameOf = (id: string | null) => (id ? members.find((m) => m.user_id === id)?.name ?? "" : "İkimiz");
+  const add = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = title.trim();
+    if (!v) return;
+    api.addTask({ day: today, title: v, assignee: null, remind_at: null, notify_partner: false });
+    setTitle("");
+  };
+  return (
+    <section className="box today-card">
+      <div className="box-head">
+        <span className="label">Bugün</span>
+        <button className="link" style={{ fontSize: 13 }} onClick={() => onOpenDay(today)}>
+          {list.length ? `${done}/${list.length} bitti · aç` : "Günü aç"}
+        </button>
+      </div>
+      {list.length > 0 && (
+        <ul className="tasks">
+          {list.map((t) => (
+            <li key={t.id} className={`task${t.done ? " done" : ""}`}>
+              <button className="checkbox" onClick={() => api.updateTask(t.id, { done: !t.done })} aria-pressed={t.done} aria-label={t.title}>
+                <CheckMark on={t.done} />
+              </button>
+              <div className="body">
+                <div className="title">{t.title}</div>
+                <div className="meta">
+                  <span>{nameOf(t.assignee)}</span>
+                  {t.remind_at && <span className="rem"><Bell /> {timeOf(t.remind_at)}</span>}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="add-row" onSubmit={add}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bugüne hızlı iş ekle…" maxLength={200} aria-label="Bugüne hızlı iş ekle" />
+        <button className="btn small" disabled={!title.trim()}>Ekle</button>
+      </form>
+    </section>
   );
 }

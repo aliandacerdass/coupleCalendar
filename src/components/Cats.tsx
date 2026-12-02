@@ -1,51 +1,65 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { accusative } from "../lib/dates";
 import type { Member } from "../lib/types";
 import { Heart } from "./Doodles";
-import { accusative } from "../lib/dates";
+import { coatOf, KittyArt, type Extra, type Face } from "./Kitty";
 
 type Props = {
   members: Member[];
   me: string;
-  /** değişince kedilerin üstünde kalpler uçar */
+  /** değişince: partnerin kedisi şaşırır, ikisinden kalp uçar */
   hearts: number;
+  /** gece: ikisi de uyur */
+  night?: boolean;
+  /** bugünkü işlerin hepsi bitti: benim kedim sevinir */
+  cheer?: boolean;
   onPoke?: (partner: Member) => void;
   size?: number;
 };
 
-export function Cats({ members, me, hearts, onPoke, size = 104 }: Props) {
+export function Cats({ members, me, hearts, night = false, cheer = false, onPoke, size = 104 }: Props) {
+  // kara kedi solda, turuncu sağda
+  const rank = (id: string) => (coatOf(id, members) === "black" ? 0 : 1);
+  const sorted = [...members].sort((a, b) => rank(a.user_id) - rank(b.user_id));
   return (
     <div className="cats">
-      {members.map((m, i) => (
-        <Cat key={m.user_id} member={m} isMe={m.user_id === me} bow={i === 1} hearts={hearts} onPoke={onPoke} size={size} />
+      {sorted.map((m) => (
+        <Cat key={m.user_id} member={m} members={members} isMe={m.user_id === me} hearts={hearts} night={night} cheer={cheer && m.user_id === me} onPoke={onPoke} size={size} />
       ))}
     </div>
   );
 }
 
-function Cat({ member, isMe, bow, hearts, onPoke, size }: { member: Member; isMe: boolean; bow: boolean; hearts: number; onPoke?: (m: Member) => void; size: number }) {
+function Cat({ member, members, isMe, hearts, night, cheer, onPoke, size }: {
+  member: Member; members: Member[]; isMe: boolean; hearts: number; night: boolean; cheer: boolean; onPoke?: (m: Member) => void; size: number;
+}) {
   const ref = useRef<SVGSVGElement>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
   const [blink, setBlink] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [mood, setMood] = useState<"love" | "wow" | null>(null);
   const [burst, setBurst] = useState<number[]>([]);
   const reduce = useReducedMotion();
+  const coat = coatOf(member.user_id, members);
+  const interactive = !isMe && !!onPoke;
 
-  // göz kırpma: 3-7 sn arası rastgele
+  // göz kırpma
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || night) return;
     let t: number;
     const loop = () => {
       t = window.setTimeout(() => {
         setBlink(true);
-        window.setTimeout(() => setBlink(false), 140);
+        window.setTimeout(() => setBlink(false), 150);
         loop();
-      }, 3000 + Math.random() * 4000);
+      }, 2800 + Math.random() * 4200);
     };
     loop();
     return () => clearTimeout(t);
-  }, [reduce]);
+  }, [reduce, night]);
 
-  // gözler imleci izler (fare olan cihazlarda)
+  // gözler imleci izler (fareli cihazlar)
   useEffect(() => {
     if (reduce || !matchMedia("(pointer: fine)").matches) return;
     let raf = 0;
@@ -55,9 +69,9 @@ function Cat({ member, isMe, bow, hearts, onPoke, size }: { member: Member; isMe
         const r = ref.current?.getBoundingClientRect();
         if (!r) return;
         const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height * 0.42);
+        const dy = e.clientY - (r.top + r.height * 0.48);
         const len = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, len / 300) * 3.2;
+        const k = Math.min(1, len / 300) * 2.4;
         setLook({ x: (dx / len) * k, y: (dy / len) * k });
       });
     };
@@ -68,52 +82,55 @@ function Cat({ member, isMe, bow, hearts, onPoke, size }: { member: Member; isMe
     };
   }, [reduce]);
 
-  useEffect(() => {
-    if (!hearts) return;
-    setBurst((b) => [...b, hearts]);
-    const t = setTimeout(() => setBurst((b) => b.slice(1)), 1400);
-    return () => clearTimeout(t);
-  }, [hearts]);
-
-  const interactive = !isMe && !!onPoke;
-  const poke = () => {
-    if (!interactive) return;
-    setBurst((b) => [...b, Date.now()]);
-    setTimeout(() => setBurst((b) => b.slice(1)), 1400);
-    onPoke(member);
+  const flash = (m: "love" | "wow", ms: number) => {
+    setMood(m);
+    window.setTimeout(() => setMood((cur) => (cur === m ? null : cur)), ms);
+  };
+  const fly = () => {
+    const k = Date.now() + Math.random();
+    setBurst((b) => [...b, k]);
+    window.setTimeout(() => setBurst((b) => b.filter((x) => x !== k)), 1400);
   };
 
-  const Tag = interactive ? "button" : "div";
+  useEffect(() => {
+    if (!hearts) return;
+    if (!isMe) flash("wow", 1100);
+    const t = window.setTimeout(fly, isMe ? 300 : 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hearts]);
+
+  const poke = () => {
+    if (!interactive) return;
+    flash("love", 1500);
+    fly();
+    onPoke!(member);
+  };
+
+  let face: Face = "dot";
+  let extras: Extra[] = [];
+  if (night) [face, extras] = ["sleep", ["zzz"]];
+  else if (mood === "wow") [face, extras] = ["wow", ["bang"]];
+  else if (mood === "love") [face, extras] = ["love", ["hearts"]];
+  else if (cheer) [face, extras] = ["squint", ["paws", "sparkle"]];
+  else if (hover && interactive) face = "squint";
+  else if (blink) face = "sleep";
+
+  const Tag = interactive ? motion.button : motion.div;
   return (
     <Tag
       className={`cat${interactive ? " partner" : ""}`}
       onClick={interactive ? poke : undefined}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      whileTap={interactive ? { scale: 0.92, rotate: -4 } : undefined}
+      animate={mood === "wow" ? { y: [0, -10, 0] } : { y: 0 }}
+      transition={{ duration: 0.35 }}
       aria-label={interactive ? `${accusative(member.name)} dürt` : undefined}
     >
       {interactive && <span className="tip">dokun, dürt</span>}
-      <svg ref={ref} viewBox="0 0 120 140" width={size} height={(size * 140) / 120} aria-hidden="true">
-        <path className="tail" d="M84 124c22 2 30-14 24-30-3-8-10-11-15-8" fill="none" stroke="var(--ink)" strokeWidth="9" strokeLinecap="round" />
-        <path d="M30 134c-5-26 3-52 30-52s35 26 30 52z" fill="var(--ink)" />
-        <path d="M27 50L24 16l25 19zM93 50l3-34-25 19z" fill="var(--ink)" />
-        <ellipse cx="60" cy="60" rx="36" ry="31" fill="var(--ink)" />
-        <path d="M24 58l-12-3M24 64l-13 1M96 58l12-3M96 64l13 1" stroke="var(--ink)" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M27 40l-4-3M33 33l-2-4M90 40l4-3" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" />
-        <g style={{ transformOrigin: "60px 60px", transform: `scaleY(${blink ? 0.1 : 1})`, transition: "transform 80ms" }}>
-          <ellipse cx="46" cy="60" rx="11" ry="12.5" fill="var(--paper)" />
-          <ellipse cx="74" cy="60" rx="11" ry="12.5" fill="var(--paper)" />
-          <circle cx={46 + look.x} cy={61 + look.y} r="5" fill="var(--ink)" />
-          <circle cx={74 + look.x} cy={61 + look.y} r="5" fill="var(--ink)" />
-          <circle cx={47.6 + look.x} cy={59 + look.y} r="1.4" fill="var(--paper)" />
-          <circle cx={75.6 + look.x} cy={59 + look.y} r="1.4" fill="var(--paper)" />
-        </g>
-        <path d="M56 76q4 3 8 0" fill="none" stroke="var(--paper)" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M44 134v-8M52 134v-8M68 134v-8M76 134v-8" stroke="var(--paper)" strokeWidth="1.3" strokeLinecap="round" />
-        {bow && (
-          <g transform="translate(84 30) rotate(18)">
-            <path d="M0 0l-11-7v14zM0 0l11-7v14z" fill="var(--bordo)" />
-            <circle r="3.2" fill="var(--bordo-hi)" />
-          </g>
-        )}
+      <svg ref={ref} viewBox="0 0 120 120" width={size} height={size} aria-hidden="true" style={{ overflow: "visible" }}>
+        <KittyArt coat={coat} face={face} extras={extras} look={face === "dot" || face === "wow" ? look : { x: 0, y: 0 }} tailClass="tail" />
       </svg>
       {member.name && <span className="who">{member.name}</span>}
       <AnimatePresence>

@@ -86,10 +86,10 @@ export function supabaseApi(url: string, key: string): Api {
       must(await sb.from("tasks").delete().eq("id", id));
     },
 
-    async saveEntry(day, body) {
+    async saveEntry(day, body, mood) {
       const { data } = await sb.auth.getSession();
       const author = data.session!.user.id;
-      must(await sb.from("journal_entries").upsert({ day, author, body, updated_at: new Date().toISOString() }));
+      must(await sb.from("journal_entries").upsert({ day, author, body, mood, updated_at: new Date().toISOString() }));
     },
 
     async sendMessage(body, kind) {

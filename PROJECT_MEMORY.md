@@ -41,8 +41,9 @@ coupleCalendar/
       Journal.tsx       3D yelpaze defter, açık sayfa, mühür
       MonthPanels.tsx   AY kutusu, alışkanlıklar, hedefler
       Messages.tsx      mesaj + dürt
-      Cats.tsx          iki kara kedi
-      Bits.tsx          anı kartı, giriş, ayarlar menüsü
+      Kitty.tsx         kedi çizimi (yüzler, ekler, çift çıkartmaları, ruh hâlleri, çıkartmalar, coatOf)
+      Cats.tsx          kedi panosu (durumlar: gece, mesaj, dürt, sevinç)
+      Bits.tsx          anı kartı, giriş, ayarlar menüsü, PawLoader, Nudge, TodayCard
       Doodles.tsx       titrek kenar filtresi, el çizimi ikonlar
   supabase/
     config.toml
@@ -61,6 +62,8 @@ coupleCalendar/
 
 - [x] 2 Ara 2026 — Supabase canlı: proje `comzqtnulkfqrlblfnrq` (Eventify org, ap-southeast-2). Migration, secrets, Vault, notify fonksiyonu, auth ayarı (e-posta onayı kapalı, site_url Pages). Uçtan uca test (3 geçici hesap): RLS 16/16, mesaj tetikleyicisi 200, cron hatırlatmayı 1 dk içinde işaretledi. Test hesapları silindi.
 - [x] 2 Ara 2026 — GitHub Pages iş akışı + repo değişkenleri. Adres: https://aliandacerdass.github.io/coupleCalendar/
+
+- [x] 2 Ara 2026 — Kediler yenilendi (Andaç kara, Nisa turuncu; Kitty.tsx), mesajda kedi çıkartmaları (11), günlüğe kedi ruh hali (takvimde minik kedi), telefonda "Bugün" kartı + hızlı ekleme, hazır hatırlatma saatleri + iş düzenleme, boş durumlarda kediler, pati yükleme animasyonu, bildirim/ana ekran hatırlatma kartı, yeni ikon. Migration `20261202150000_kediler.sql` (messages.kind 'sticker', journal_entries.mood).
 
 ## Altyapı notları
 - Supabase CLI Eventify hesabına bağlı (Muninn başka hesapta; gerekirse Terminal'de `supabase login`).
